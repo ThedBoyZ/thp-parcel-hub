@@ -39,8 +39,29 @@ export class Header {
     return !!tab.minRole && !this.auth.hasRole(tab.minRole);
   }
 
+  // A− / A+ ปรับขนาดทั้งหน้า (จำค่าไว้ในเบราว์เซอร์นี้)
+  private scale = readScale();
+
+  constructor() {
+    applyScale(this.scale);
+  }
+
+  protected zoom(step: number): void {
+    this.scale = Math.min(1.3, Math.max(0.9, Math.round((this.scale + step * 0.1) * 10) / 10));
+    applyScale(this.scale);
+    try { localStorage.setItem('parcelhub.zoom', String(this.scale)); } catch { /* storage ปิดอยู่ */ }
+  }
+
   protected logout(): void {
     this.auth.logout();
     this.router.navigateByUrl('/');
   }
+}
+
+function readScale(): number {
+  try { return Number(localStorage.getItem('parcelhub.zoom')) || 1; } catch { return 1; }
+}
+
+function applyScale(scale: number): void {
+  document.documentElement.style.setProperty('zoom', String(scale));
 }

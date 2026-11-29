@@ -1,46 +1,105 @@
+<!-- ===== Hero ===== -->
 <section class="hero">
   <div class="container hero-inner">
     <div class="hero-text">
-      <p class="eyebrow">ระบบบริการข้อมูลพัสดุ · ข้อมูลจำลอง</p>
-      <h1>ติดตามพัสดุ และบริการข้อมูล<br>สำหรับหน่วยงานในองค์กร</h1>
-      <p>ค้นหาสถานะพัสดุได้ทันทีโดยไม่ต้องเข้าสู่ระบบ — ข้อมูลส่วนบุคคลของผู้ส่งและผู้รับไม่ถูกเปิดเผย</p>
+      <p class="eyebrow">DATA-DRIVEN PARCEL SERVICE</p>
+      <h1>ติดตามพัสดุ<br>รู้ก่อนว่าเสี่ยงล่าช้า</h1>
+      <p class="hero-lead">ข้อมูลทุกขั้นตอนจาก SQL Server เรียกใช้ผ่าน REST API และวิเคราะห์ความเสี่ยงด้วย Python ในที่เดียว</p>
+      <dl class="hero-stats">
+        <div><dt>100,000</dt><dd>รายการข้อมูลจำลอง</dd></div>
+        <div><dt>0.6 ms</dt><dd>ค้นเลขพัสดุ (Index)</dd></div>
+        <div><dt>{{ overview()?.risk?.total ? (overview()!.risk.total | number) : '–' }}</dt><dd>ชิ้นที่ประเมินความเสี่ยง</dd></div>
+      </dl>
     </div>
 
-    <form class="search card" (ngSubmit)="search()" role="search">
-      <label for="tracking" class="search-label">หมายเลขพัสดุ</label>
-      <div class="search-row">
-        <input id="tracking" name="tracking" class="input mono" [(ngModel)]="query"
-               placeholder="เช่น EX123456789TH (สูงสุด 10 หมายเลข คั่นด้วย ,)" autocomplete="off">
-        <button type="submit" class="btn btn-primary" [disabled]="loading()">
-          {{ loading() ? 'กำลังค้นหา…' : 'ค้นหา' }}
-        </button>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 520 360" class="net">
+        <defs>
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#3B4A6B" /></pattern>
+        </defs>
+        <rect width="520" height="360" fill="url(#dots)" />
+        <g stroke="#55658A" stroke-width="1.5" fill="none">
+          <path d="M100 80 Q190 110 270 175" /><path d="M275 40 V175" /><path d="M120 270 Q200 230 270 185" /><path d="M300 190 L410 250" />
+        </g>
+        <path d="M285 165 Q360 110 450 60" stroke="#F87171" stroke-width="2" stroke-dasharray="6 6" fill="none" class="flow" />
+        <circle cx="372" cy="104" r="6" fill="#F87171" />
+        <g fill="#14213D" stroke="#CBD5E1" stroke-width="2">
+          <circle cx="100" cy="80" r="9" /><circle cx="275" cy="40" r="9" /><circle cx="450" cy="60" r="9" /><circle cx="120" cy="270" r="9" />
+        </g>
+        <circle cx="275" cy="180" r="44" fill="#E0282E" opacity=".25" class="pulse" />
+        <circle cx="275" cy="180" r="30" fill="#E0282E" />
+        <g stroke="#fff" stroke-width="2.4" fill="none">
+          <ellipse cx="275" cy="168" rx="12" ry="5" /><path d="M263 168v22c0 3 5 5 12 5s12-2 12-5v-22" /><path d="M263 179c0 3 5 5 12 5s12-2 12-5" />
+        </g>
+      </svg>
+      <div class="float f-rate">
+        <span>ส่งตรงเวลา</span>
+        <strong>{{ kpi().onTime === null ? '–' : (kpi().onTime | number: '1.1-1') + '%' }}</strong>
+        <svg viewBox="0 0 120 28" class="mini"><path [attr.d]="kpi().spark.onTime" /></svg>
       </div>
-      <div class="demo">
-        <span class="muted">ลองเลขตัวอย่าง:</span>
-        @for (d of demoNumbers; track d.no) {
-          <button type="button" class="chip" (click)="useDemo(d.no)" [title]="d.hint">{{ d.hint }}</button>
-        }
-        <button type="button" class="chip chip-all" (click)="useAllDemos()">ทั้งหมด 6 เลข</button>
+      <div class="float f-parcel">
+        <strong class="mono">EX123456789TH</strong>
+        <span>อยู่ระหว่างขนส่ง · กาญจนบุรี → พระนครศรีอยุธยา</span>
+        <span class="badge badge-low">ความเสี่ยงต่ำ</span>
       </div>
-    </form>
+    </div>
   </div>
 </section>
 
-<div class="container">
+<!-- ===== ค้นหา + ประชาสัมพันธ์ ===== -->
+<section class="container track">
+  <form class="track-form" (ngSubmit)="search()" role="search">
+    <h2>ติดตามสถานะสิ่งของ</h2>
+    <label for="tracking" class="hint-label">กรอกหมายเลขสิ่งของ 13 หลัก (ตัวอย่าง: EX123456789TH)</label>
+    <div class="search-row">
+      <textarea id="tracking" name="tracking" class="input mono" rows="3" [(ngModel)]="query"
+                placeholder="EX123456789TH" autocomplete="off"></textarea>
+      <button type="submit" class="btn btn-primary" [disabled]="loading()">{{ loading() ? 'กำลังค้นหา…' : 'ค้นหา' }}</button>
+    </div>
+    <p class="note">* กรุณาใส่ , (Comma) คั่นหมายเลขสิ่งของ ใส่ได้สูงสุด 10 รายการต่อครั้ง · ไม่ต้องเข้าสู่ระบบ</p>
+    <div class="demo">
+      <span>ลองเลขตัวอย่าง:</span>
+      @for (d of demoNumbers; track d.no) {
+        <button type="button" class="chip" (click)="useDemo(d.no)" [title]="d.no">{{ d.hint }}</button>
+      }
+      <button type="button" class="chip chip-all" (click)="useAllDemos()">ทั้งหมด 6 เลข</button>
+    </div>
+
+    <h3>บริการที่รองรับการตรวจสอบสถานะ</h3>
+    <ul class="services-list">
+      @for (s of services; track s) { <li>{{ s }}</li> }
+    </ul>
+  </form>
+
+  <aside class="promo">
+    <p class="promo-eyebrow">ฟีเจอร์ใหม่ · สำหรับเจ้าหน้าที่</p>
+    <h2>รู้ก่อนว่าพัสดุ<br>เสี่ยงล่าช้า</h2>
+    <ul>
+      <li>ดูระดับความเสี่ยง Low / Medium / High</li>
+      <li>ดูเหตุผลที่โมเดลใช้ประเมินรายชิ้น</li>
+      <li>ส่งออกข้อมูลเป็น Excel ได้ทันที</li>
+    </ul>
+    <a routerLink="/delay-risk" class="promo-link">ไปที่หน้าคาดการณ์ล่าช้า →</a>
+    <p class="promo-note">* ข้อมูลจำลองเพื่อการนำเสนอ</p>
+  </aside>
+</section>
+
+<!-- ===== ผลการค้นหา ===== -->
+<div class="container" id="results">
   @if (error(); as message) {
-    <p class="alert alert-error result-gap" role="alert">{{ message }}</p>
+    <p class="alert alert-error" role="alert">{{ message }}</p>
   }
 
   @if (searched()) {
     <section class="results" aria-live="polite">
-      <h2>ผลการค้นหา <span class="muted count">พบ {{ found().length }} · ไม่พบ {{ notFound().length }}</span></h2>
+      <h2 class="section-title">ผลการค้นหา <span class="count">พบ {{ found().length }} · ไม่พบ {{ notFound().length }}</span></h2>
 
       @if (notFound().length > 0) {
         <p class="alert alert-info">ไม่พบหมายเลข: <span class="mono">{{ notFound().join(', ') }}</span></p>
       }
 
       @for (p of found(); track p.trackingNo) {
-        <article class="parcel card">
+        <article class="parcel">
           <header class="parcel-head">
             <div>
               <span class="mono tracking">{{ p.trackingNo }}</span>
@@ -51,8 +110,7 @@
 
           <ol class="stepper" [attr.aria-label]="'สถานะ: ' + statusLabel(p.currentStatus)">
             @for (s of steps; track s.code; let i = $index) {
-              <li [class.done]="i <= statusIndex(p.currentStatus)"
-                  [class.current]="i === statusIndex(p.currentStatus)">
+              <li [class.done]="i <= statusIndex(p.currentStatus)" [class.current]="i === statusIndex(p.currentStatus)">
                 <span class="step-dot" aria-hidden="true"></span>
                 <span class="step-label">{{ s.label }}</span>
               </li>
@@ -69,9 +127,8 @@
             }
           </dl>
 
-          <button type="button" class="btn btn-outline btn-sm" (click)="toggleTimeline(p.trackingNo)"
-                  [attr.aria-expanded]="!!timelines()[p.trackingNo]">
-            {{ timelines()[p.trackingNo] ? 'ซ่อนไทม์ไลน์' : 'ดูไทม์ไลน์' }}
+          <button type="button" class="link-btn" (click)="toggleTimeline(p.trackingNo)" [attr.aria-expanded]="!!timelines()[p.trackingNo]">
+            {{ timelines()[p.trackingNo] ? 'ซ่อนไทม์ไลน์ ▲' : 'ดูไทม์ไลน์ ▼' }}
           </button>
 
           @if (timelines()[p.trackingNo]; as t) {
@@ -86,7 +143,7 @@
                     <time>{{ e.eventAt | date: 'd MMM y HH:mm' }}</time>
                     <strong>{{ statusLabel(e.status) }}</strong>
                     <span class="muted">{{ e.branchName }} · {{ e.province }}</span>
-                    @if (e.note) { <span class="note">{{ e.note }}</span> }
+                    @if (e.note) { <span class="note-ev">{{ e.note }}</span> }
                   </li>
                 }
               </ul>
@@ -96,55 +153,131 @@
       }
     </section>
   }
-
-  <section class="kpis" aria-label="ตัวเลขของระบบ">
-    <div class="kpi"><strong>100,000</strong><span>พัสดุจำลอง</span></div>
-    <div class="kpi"><strong>~497,000</strong><span>เหตุการณ์ติดตาม</span></div>
-    <div class="kpi"><strong>59×</strong><span>ค้นเลขพัสดุเร็วขึ้นด้วย Index (38 → 0.6 ms)</span></div>
-    <div class="kpi"><strong>3</strong><span>ระดับสิทธิ์ (JWT + Role)</span></div>
-  </section>
-
-  <section class="services">
-    <h2>บริการข้อมูล</h2>
-    <div class="service-grid">
-      <a routerLink="/" class="service card">
-        <h3>ติดตามพัสดุ</h3>
-        <p>สถานะและไทม์ไลน์ 5 ขั้น ไม่ต้องเข้าสู่ระบบ</p>
-        <span class="who">ทุกคน</span>
-      </a>
-      <a routerLink="/delay-risk" class="service card">
-        <h3>คาดการณ์ล่าช้า</h3>
-        <p>ระดับความเสี่ยง Low / Medium / High จากโมเดล ML</p>
-        <span class="who">เจ้าหน้าที่ขึ้นไป</span>
-      </a>
-      <a routerLink="/dashboard" class="service card">
-        <h3>Dashboard</h3>
-        <p>สถิติรายเดือน อัตราตรงเวลา และสาขาที่ส่งล่าช้า</p>
-        <span class="who">ผู้ดูแลข้อมูลขึ้นไป</span>
-      </a>
-      <a routerLink="/data-catalog" class="service card">
-        <h3>Data Catalog</h3>
-        <p>รายการชุดข้อมูล โครงสร้าง และการกำกับดูแลข้อมูล</p>
-        <span class="who">ทุกคน</span>
-      </a>
-    </div>
-  </section>
 </div>
 
+<!-- ===== ภาพรวมข้อมูล ===== -->
+@if (overview(); as o) {
+  <section class="container overview">
+    <h2 class="section-title">ภาพรวมข้อมูล <span class="count">ข้อมูลจำลอง ม.ค. – {{ kpi().lastMonth }} · ผลทำนายรอบที่ {{ o.risk.runId ?? '–' }}</span></h2>
+
+    <div class="stats-row">
+      <div class="stat">
+        <span class="stat-label">พัสดุทั้งหมด</span>
+        <span class="stat-value">{{ kpi().total | number }}</span>
+        <svg viewBox="0 0 120 28" class="spark navy"><path [attr.d]="kpi().spark.total" /></svg>
+      </div>
+      <div class="stat">
+        <span class="stat-label">ส่งตรงเวลา</span>
+        <span class="stat-value">{{ kpi().onTime | number: '1.1-1' }}%</span>
+        <svg viewBox="0 0 120 28" class="spark green"><path [attr.d]="kpi().spark.onTime" /></svg>
+      </div>
+      <div class="stat">
+        <span class="stat-label">พัสดุล่าช้า</span>
+        <span class="stat-value">{{ kpi().delayed | number }}</span>
+        <svg viewBox="0 0 120 28" class="spark red"><path [attr.d]="kpi().spark.delayed" /></svg>
+      </div>
+      <div class="stat">
+        <span class="stat-label">เวลานำส่งเฉลี่ย</span>
+        <span class="stat-value">{{ kpi().avgDays | number: '1.1-1' }} วัน</span>
+        <svg viewBox="0 0 120 28" class="spark navy"><path [attr.d]="kpi().spark.days" /></svg>
+      </div>
+    </div>
+
+    <div class="charts">
+      <figure class="bar-chart" (mouseleave)="hoverBar.set(null)">
+        <figcaption>พัสดุรายเดือน 6 เดือนล่าสุด <span class="muted">· ชี้ที่เดือนเพื่อดูรายละเอียด</span></figcaption>
+        <div class="chart-wrap">
+          <svg [attr.viewBox]="'0 0 ' + CW + ' ' + CH" role="img" aria-label="กราฟแท่งจำนวนพัสดุ 6 เดือนล่าสุด">
+            @for (t of bars().ticks; track t.v) {
+              <line [attr.x1]="CP.left" [attr.x2]="CW - CP.right" [attr.y1]="t.y" [attr.y2]="t.y" class="grid" />
+              <text [attr.x]="CP.left - 8" [attr.y]="t.y + 4" class="tick" text-anchor="end">{{ t.v | number }}</text>
+            }
+            @for (b of bars().items; track b.m.month; let i = $index) {
+              <rect [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.w" [attr.height]="b.h" rx="3"
+                    class="bar" [class.active]="hoverBar() === i" [style.animation-delay.ms]="i * 70" />
+              <rect [attr.x]="b.x - 20" [attr.y]="CP.top" [attr.width]="b.w + 40" [attr.height]="CH - CP.top - CP.bottom"
+                    class="hit" (mouseenter)="hoverBar.set(i)" tabindex="0" (focus)="hoverBar.set(i)" (blur)="hoverBar.set(null)"
+                    [attr.aria-label]="b.label + ' ' + b.m.totalParcels + ' ชิ้น'" />
+              <text [attr.x]="b.x + b.w / 2" [attr.y]="CH - 8" class="tick" text-anchor="middle">{{ b.label }}</text>
+            }
+          </svg>
+          @if (hoverBar() !== null && bars().items[hoverBar()!]; as b) {
+            <div class="tooltip" [style.left.%]="((b.x + b.w / 2) / CW) * 100">
+              <div><strong>{{ b.m.totalParcels | number }}</strong> ชิ้น</div>
+              <span>{{ b.label }} · ล่าช้า {{ b.delayRate | number: '1.1-1' }}%</span>
+            </div>
+          }
+        </div>
+      </figure>
+
+      @if (donut(); as d) {
+        <figure class="donut">
+          <figcaption>ความเสี่ยงล่าช้า <span class="muted">· พัสดุที่ยังไม่นำจ่าย {{ d.total | number }} ชิ้น</span></figcaption>
+          <div class="donut-body">
+            <svg viewBox="0 0 140 140" role="img" aria-label="สัดส่วนระดับความเสี่ยงล่าช้า">
+              @for (p of d.parts; track p.key) {
+                <circle cx="70" cy="70" r="52" fill="none" [attr.stroke]="p.color" stroke-width="18"
+                        [attr.stroke-dasharray]="p.dash" [attr.stroke-dashoffset]="p.offset" transform="rotate(-90 70 70)" class="seg" />
+              }
+              <text x="70" y="66" text-anchor="middle" class="donut-num">{{ d.total | number }}</text>
+              <text x="70" y="84" text-anchor="middle" class="donut-lbl">ชิ้น</text>
+            </svg>
+            <ul class="legend">
+              @for (p of d.parts; track p.key) {
+                <li><span class="key" [style.background]="p.color"></span>{{ p.label }}<strong>{{ p.pct | number: '1.0-0' }}%</strong></li>
+              }
+            </ul>
+          </div>
+        </figure>
+      }
+    </div>
+  </section>
+}
+
+<!-- ===== บริการข้อมูล ===== -->
+<section class="container offer">
+  <h2 class="section-title">บริการข้อมูลสำหรับผู้ใช้งาน</h2>
+  <div class="offer-grid">
+    <a href="#tracking" class="offer-item" (click)="$event.preventDefault(); focusSearch()">
+      <svg viewBox="0 0 48 48" class="ico"><circle cx="20" cy="20" r="11" /><path d="M28 28l10 10" /><rect x="9" y="22" width="16" height="10" rx="1" class="accent" /></svg>
+      <h3>ติดตามสถานะแบบจำนวนมาก</h3>
+      <p>ค้นหาได้ครั้งละ 10 หมายเลข พร้อมไทม์ไลน์ 5 ขั้น</p>
+    </a>
+    <a routerLink="/delay-risk" class="offer-item">
+      <svg viewBox="0 0 48 48" class="ico"><path d="M12 6h18l8 8v28H12z" /><path d="M30 6v8h8" /><circle cx="26" cy="28" r="6" class="accent" /><path d="M30 32l6 6" class="accent" /></svg>
+      <h3>คาดการณ์ความเสี่ยงล่าช้า</h3>
+      <p>ระดับความเสี่ยงและปัจจัยของพัสดุแต่ละชิ้น</p>
+    </a>
+    <a routerLink="/developers" class="offer-item">
+      <svg viewBox="0 0 48 48" class="ico"><rect x="7" y="11" width="34" height="22" rx="2" /><path d="M18 40h12M24 33v7" /><text x="24" y="26" text-anchor="middle" class="ico-text">API</text></svg>
+      <h3>คู่มือสำหรับนักพัฒนา</h3>
+      <p>เชื่อมต่อระบบผ่าน REST API พร้อมเอกสาร Swagger</p>
+    </a>
+    <a routerLink="/dashboard" class="offer-item">
+      <svg viewBox="0 0 48 48" class="ico"><path d="M6 40h36" /><path d="M12 40V30h6v10M21 40V24h6v16M30 40V28h6v12" /><path d="M10 24l10-8 8 5 12-11" class="accent" /></svg>
+      <h3>วิเคราะห์ข้อมูลการขนส่ง</h3>
+      <p>สรุปรายเดือน อัตราตรงเวลา และสาขาที่ส่งล่าช้า</p>
+    </a>
+  </div>
+</section>
+
+<!-- ===== API ===== -->
 <section class="api-band">
   <div class="container api-inner">
     <div>
-      <h2>REST API สำหรับระบบอื่นในองค์กร</h2>
-      <p>ดึงข้อมูลเดียวกับหน้าเว็บผ่าน <code>/api/v1</code> พร้อมเอกสาร Swagger</p>
+      <h2>เรียกใช้ข้อมูลผ่าน API</h2>
+      <p>ระบบอื่นในองค์กรดึงข้อมูลพัสดุได้เอง โดยไม่ต้องขอ Export ควบคุมสิทธิ์ด้วย JWT และเรียกข้อมูลผ่าน Stored Procedure</p>
+      <p class="stack">ข้อมูลพัสดุ (จำลอง) → SQL Server → ASP.NET Core API → Python / Angular</p>
       <div class="api-actions">
         <a routerLink="/developers" class="btn btn-primary">คู่มือนักพัฒนา</a>
         <a href="/swagger" class="btn btn-ghost">เปิด Swagger</a>
       </div>
     </div>
     <pre class="code"><span class="c-method">GET</span> /api/v1/parcels/EX123456789TH
+<span class="c-dim">Authorization: ไม่ต้องใช้ (ข้อมูลสาธารณะ)</span>
 
 <span class="c-key">"currentStatus"</span>: <span class="c-str">"IN_TRANSIT"</span>,
 <span class="c-key">"originProvince"</span>: <span class="c-str">"กาญจนบุรี"</span>,
-<span class="c-key">"expectedDeliveryAt"</span>: <span class="c-str">"2026-12-02T20:00:00"</span></pre>
+<span class="c-key">"expectedDeliveryAt"</span>: <span class="c-str">"2026-12-01T20:00:00"</span></pre>
   </div>
 </section>

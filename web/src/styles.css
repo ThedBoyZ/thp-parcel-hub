@@ -79,7 +79,39 @@ code, .mono { font-family: var(--mono); }
 .input:focus { outline: 2px solid rgba(224, 40, 46, .25); border-color: var(--red); }
 
 /* ---- Card / table / badge ---- */
-.card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; }
+.card { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 20px; }
+
+/* ---- Section บนพื้นหน้า (ใช้แทนการ์ด) ---- */
+.section { padding-top: 32px; }
+.section-title { font-size: 24px; font-weight: 600; color: var(--red); margin: 0 0 16px; }
+.section-title.navy { color: var(--navy); font-size: 20px; }
+.rule { border: 0; border-top: 1px solid var(--border); margin: 0; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+.page-head h1 { margin: 0; }
+
+/* ---- ตัวเลขสรุปเรียงแถว คั่นด้วยเส้นตั้ง (ไม่ใช่การ์ด) ---- */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); }
+.stat { padding: 4px 24px; border-left: 1px solid var(--border); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.stat:first-child { padding-left: 0; border-left: 0; }
+.stat-label { font-size: 14px; color: var(--muted); }
+.stat-value { font-size: 34px; font-weight: 600; color: var(--navy); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stat-sub { font-size: 13px; color: var(--muted); }
+.up { color: #15803D; }
+.down { color: var(--risk-high); }
+@media (max-width: 760px) {
+  .stats-row { grid-template-columns: repeat(2, 1fr); row-gap: 20px; }
+  .stat:nth-child(3) { padding-left: 0; border-left: 0; }
+}
+
+/* ---- ปุ่มกรองแบบเม็ดยา ---- */
+.pill { font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border-strong); background: #fff; color: var(--navy); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.pill:hover { border-color: var(--navy); }
+.pill.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+/* ---- แถบเปอร์เซ็นต์ในตาราง ---- */
+.meter { display: inline-flex; align-items: center; gap: 10px; }
+.meter-track { width: 120px; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; flex: none; }
+.meter-fill { display: block; height: 100%; border-radius: 0 4px 4px 0; }
 
 .table-wrap { overflow-x: auto; }
 table.data { width: 100%; border-collapse: collapse; font-size: 15px; }

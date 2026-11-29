@@ -29,3 +29,20 @@ export function errorMessage(err: unknown): string {
   }
   return 'เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ';
 }
+
+const THAI_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+/** '2026-11' → 'พ.ย.' หรือ 'พ.ย. 69' */
+export function thaiMonth(month: string, withYear = false): string {
+  const [y, m] = month.split('-').map(Number);
+  return withYear ? `${THAI_MONTHS[m - 1]} ${String(y + 543).slice(-2)}` : THAI_MONTHS[m - 1];
+}
+
+/** เส้น sparkline ขนาด w×h จากชุดตัวเลข */
+export function sparkline(values: number[], w = 120, h = 28): string {
+  if (values.length < 2) return '';
+  const min = Math.min(...values), max = Math.max(...values), span = max - min || 1;
+  return values
+    .map((v, i) => `${i ? 'L' : 'M'}${((i / (values.length - 1)) * w).toFixed(1)},${(h - 2 - ((v - min) / span) * (h - 4)).toFixed(1)}`)
+    .join(' ');
+}

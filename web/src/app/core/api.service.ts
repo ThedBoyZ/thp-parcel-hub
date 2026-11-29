@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
   ApiLogEntry, ApiLogSummary, BranchDelay, ModelMetrics, MonthlySummary, ParcelEvent, ParcelPrediction, ParcelSearchResult,
-  PredictionRunResult, PredictionSummary, RiskLevel, StatusCount,
+  PredictionRunResult, PredictionSummary, RiskLevel, StatsOverview, StatusCount,
 } from './models';
 
 // เรียก API ผ่าน path สัมพัทธ์ /api/v1 — Dev ใช้ proxy.conf.json, Production อยู่เว็บเดียวกับ API
@@ -62,5 +62,9 @@ export class ApiService {
 
   apiLogSummary(hours = 24): Observable<ApiLogSummary[]> {
     return this.http.get<ApiLogSummary[]>(`${BASE}/logs/summary`, { params: { hours } });
+  }
+
+  overview(): Observable<StatsOverview> {
+    return this.http.get<StatsOverview>(`${BASE}/stats/overview`);
   }
 }

@@ -153,3 +153,8 @@ export interface ApiLogSummary {
   errors: number;
   avgMs: number;
 }
+
+export interface StatsOverview {
+  months: MonthlySummary[];
+  risk: PredictionSummary;
+}
