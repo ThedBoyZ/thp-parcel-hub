@@ -27,8 +27,8 @@ public sealed class PredictionsController(PredictionRepository predictions, Pred
     {
         if (risk is not null && !RiskLevels.Contains(risk))
             return Problem(statusCode: 400, title: "risk ต้องเป็น High, Medium หรือ Low");
-        if (top is < 1 or > 1000)
-            return Problem(statusCode: 400, title: "top ต้องอยู่ระหว่าง 1 ถึง 1000");
+        if (top is < 1 or > 5000)
+            return Problem(statusCode: 400, title: "top ต้องอยู่ระหว่าง 1 ถึง 5000");
 
         return Ok(await predictions.GetLatestAsync(risk, top));
     }
