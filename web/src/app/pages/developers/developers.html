@@ -1,0 +1,90 @@
+<div class="container page">
+  <div class="breadcrumb"><a routerLink="/">หน้าแรก</a> › สำหรับนักพัฒนา</div>
+  <h1>คู่มือนักพัฒนา</h1>
+  <p class="lead">เชื่อมต่อระบบอื่นในองค์กรเข้ากับข้อมูลพัสดุผ่าน REST API (JSON)</p>
+
+  <div class="layout">
+    <nav class="side" aria-label="สารบัญ">
+      @for (s of sections; track s.id) {
+        <button type="button" (click)="scrollTo(s.id)">{{ s.label }}</button>
+      }
+      <a href="/swagger" class="btn btn-primary btn-sm swagger">เปิด Swagger UI</a>
+    </nav>
+
+    <div class="content">
+      <section id="start" class="card">
+        <h2>เริ่มต้นใช้งาน</h2>
+        <dl class="facts">
+          <div><dt>Base URL</dt><dd class="mono">/api/v1</dd></div>
+          <div><dt>รูปแบบข้อมูล</dt><dd>JSON (UTF-8) · วันที่แบบ ISO 8601</dd></div>
+          <div><dt>เอกสารแบบโต้ตอบ</dt><dd><a href="/swagger">/swagger</a> — ลองเรียกได้ทันที (กด Authorize แล้ววาง Token)</dd></div>
+          <div><dt>เวอร์ชัน</dt><dd>v1 — เปลี่ยนแบบไม่เข้ากันจะออกเป็น /api/v2</dd></div>
+        </dl>
+      </section>
+
+      <section id="auth" class="card">
+        <h2>การยืนยันตัวตน (JWT Bearer)</h2>
+        <ol class="steps">
+          <li>เรียก <code>POST /auth/login</code> ด้วยชื่อผู้ใช้และรหัสผ่าน</li>
+          <li>แนบ Token ทุกคำขอ: <code>Authorization: Bearer &lt;token&gt;</code></li>
+          <li>Token หมดอายุใน 60 นาที (ได้ <code>401</code>) — เข้าสู่ระบบใหม่</li>
+        </ol>
+        <pre class="code">{{ loginSample }}</pre>
+      </section>
+
+      <section id="endpoints" class="card">
+        <h2>รายการ Endpoint</h2>
+        <p class="muted small">สิทธิ์เป็นลำดับขั้น: ผู้ดูแลระบบ ⊃ ผู้ดูแลข้อมูล ⊃ เจ้าหน้าที่</p>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Method</th><th>Path</th><th>คำอธิบาย</th><th>สิทธิ์ขั้นต่ำ</th></tr></thead>
+            <tbody>
+              @for (e of endpoints; track e.method + e.path) {
+                <tr>
+                  <td><span class="method" [class.post]="e.method === 'POST'">{{ e.method }}</span></td>
+                  <td class="mono small">{{ e.path }}</td>
+                  <td>{{ e.description }}</td>
+                  <td class="small">{{ e.access }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="samples" class="card">
+        <h2>ตัวอย่างโค้ด</h2>
+        <h3>C# (.NET HttpClient)</h3>
+        <pre class="code">{{ csharpSample }}</pre>
+        <h3>Python (requests)</h3>
+        <pre class="code">{{ pythonSample }}</pre>
+      </section>
+
+      <section id="errors" class="card">
+        <h2>รหัสข้อผิดพลาด</h2>
+        <p class="muted small">ทุก Error ตอบเป็น ProblemDetails (RFC 9457) รูปแบบเดียวกัน</p>
+        <table class="data">
+          <thead><tr><th>รหัส</th><th>ความหมาย</th></tr></thead>
+          <tbody>
+            @for (e of errors; track e.code) {
+              <tr><td class="mono strong">{{ e.code }}</td><td>{{ e.meaning }}</td></tr>
+            }
+          </tbody>
+        </table>
+        <pre class="code">{{ problemSample }}</pre>
+      </section>
+
+      <section id="limits" class="card">
+        <h2>การจำกัดความถี่ (Rate limit)</h2>
+        <table class="data">
+          <thead><tr><th>กลุ่ม</th><th class="num">จำนวนครั้ง / นาที / IP</th></tr></thead>
+          <tbody>
+            <tr><td>ค้นหาพัสดุ (<span class="mono small">/parcels</span>)</td><td class="num">30</td></tr>
+            <tr><td>เข้าสู่ระบบ (<span class="mono small">/auth/login</span>)</td><td class="num">5</td></tr>
+          </tbody>
+        </table>
+        <p class="muted small">เกินกำหนดได้ <code>429</code> พร้อม Header <code>Retry-After</code> บอกจำนวนวินาทีที่ต้องรอ</p>
+      </section>
+    </div>
+  </div>
+</div>

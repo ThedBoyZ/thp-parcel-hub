@@ -7,6 +7,7 @@ interface NavTab {
   path: string;
   label: string;
   minRole?: Role;   // ไม่มี = ทุกคนเข้าได้
+  hidden?: boolean; // ซ่อนแท็บจากผู้ที่ไม่มีสิทธิ์ (แทนการแสดงกุญแจ)
 }
 
 @Component({
@@ -26,7 +27,12 @@ export class Header {
     { path: '/delay-risk', label: 'คาดการณ์ล่าช้า', minRole: 'Staff' },
     { path: '/data-catalog', label: 'Data Catalog' },
     { path: '/developers', label: 'สำหรับนักพัฒนา' },
+    { path: '/admin/logs', label: 'API Logs', minRole: 'Admin', hidden: true },
   ];
+
+  protected visible(tab: NavTab): boolean {
+    return !tab.hidden || !this.locked(tab);
+  }
 
   // แสดงกุญแจเมื่อแท็บนั้นต้องใช้สิทธิ์ที่ผู้ใช้ยังไม่มี
   protected locked(tab: NavTab): boolean {

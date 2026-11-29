@@ -1,0 +1,62 @@
+<div class="container page">
+  <div class="breadcrumb"><a routerLink="/">หน้าแรก</a> › Data Catalog</div>
+  <h1>Data Catalog</h1>
+  <p class="lead">รายการชุดข้อมูลในระบบ ระดับชั้นความลับ ช่องทางเข้าถึง และหลักการกำกับดูแลข้อมูล</p>
+
+  <section class="card">
+    <h2>ชุดข้อมูล ({{ datasets.length }})</h2>
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr><th>ชุดข้อมูล</th><th>คำอธิบาย</th><th class="num">จำนวนแถว</th><th>ผู้รับผิดชอบ</th><th>ชั้นข้อมูล</th><th>ช่องทาง</th><th>ความถี่อัปเดต</th></tr>
+        </thead>
+        <tbody>
+          @for (d of datasets; track d.name) {
+            <tr>
+              <td class="mono strong">{{ d.name }}</td>
+              <td class="desc">{{ d.description }}</td>
+              <td class="num">{{ d.rows }}</td>
+              <td>{{ d.owner }}</td>
+              <td><span class="badge" [class]="classCss(d.classification)">{{ d.classification }}</span></td>
+              <td class="mono small">{{ d.access }}</td>
+              <td class="small">{{ d.refresh }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>โครงสร้าง MonthlySummary</h2>
+      <p class="muted small">ผลจาก <code>sp_GetMonthlySummary</code> ผ่าน <code>GET /api/v1/stats/summary?from=&amp;to=</code></p>
+      <table class="data">
+        <thead><tr><th>คอลัมน์</th><th>ชนิด</th><th>ความหมาย</th></tr></thead>
+        <tbody>
+          @for (c of summarySchema; track c.column) {
+            <tr><td class="mono">{{ c.column }}</td><td class="mono small muted">{{ c.type }}</td><td>{{ c.description }}</td></tr>
+          }
+        </tbody>
+      </table>
+      <pre class="code">GET /api/v1/stats/summary?from=2026-11-01&amp;to=2026-11-30
+Authorization: Bearer &lt;token&gt;
+
+[{{ '{' }} "month": "2026-11", "totalParcels": 10781,
+   "deliveredParcels": 9761, "delayedParcels": 2567,
+   "onTimeRate": 73.70, "avgDeliveryDays": 2.74 {{ '}' }}]</pre>
+    </section>
+
+    <section class="card">
+      <h2>การกำกับดูแลข้อมูล</h2>
+      <ul class="rules">
+        <li><strong>Data Minimization (PDPA)</strong> — API สาธารณะไม่ส่งชื่อ เบอร์โทร หรือที่อยู่ ตาราง Customer ไม่เปิดผ่าน API</li>
+        <li><strong>สิทธิ์ตามบทบาท</strong> — เจ้าหน้าที่ ⊂ ผู้ดูแลข้อมูล ⊂ ผู้ดูแลระบบ ตรวจที่ API ทุกคำขอ (401 / 403)</li>
+        <li><strong>Least Privilege</strong> — บัญชีของเว็บเซิร์ฟเวอร์ได้สิทธิ์ <code>EXECUTE</code> Stored Procedure เท่านั้น อ่าน/เขียนตารางตรงไม่ได้</li>
+        <li><strong>ตรวจสอบย้อนหลัง</strong> — ทุกคำขอ API ถูกบันทึกใน MongoDB (IP ปิดส่วนท้าย) เก็บ 30 วัน</li>
+        <li><strong>คุณภาพข้อมูล</strong> — CHECK constraint คุมรูปแบบเลขพัสดุ สถานะ 5 ขั้น และลำดับเวลา (นำจ่ายต้องหลังรับฝาก)</li>
+        <li><strong>ทำซ้ำได้</strong> — ข้อมูลจำลองใช้ seed คงที่ (42) โมเดลบันทึกรุ่นและผลวัดทุกครั้งที่ฝึก</li>
+      </ul>
+    </section>
+  </div>
+</div>

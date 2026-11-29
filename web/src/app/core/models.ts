@@ -132,3 +132,24 @@ export interface ModelMetrics {
   models: Record<string, ModelScores>;
   topWeights: { feature: string; weight: number }[];
 }
+
+export interface ApiLogEntry {
+  id: string;
+  timestamp: string;
+  method: string;
+  path: string;
+  endpoint: string | null;
+  statusCode: number;
+  durationMs: number;
+  username: string | null;
+  role: Role | null;
+  clientIp: string | null;
+}
+
+export interface ApiLogSummary {
+  method: string;
+  endpoint: string;
+  requests: number;
+  errors: number;
+  avgMs: number;
+}

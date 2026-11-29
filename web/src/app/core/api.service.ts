@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
-  BranchDelay, ModelMetrics, MonthlySummary, ParcelEvent, ParcelPrediction, ParcelSearchResult,
+  ApiLogEntry, ApiLogSummary, BranchDelay, ModelMetrics, MonthlySummary, ParcelEvent, ParcelPrediction, ParcelSearchResult,
   PredictionRunResult, PredictionSummary, RiskLevel, StatusCount,
 } from './models';
 
@@ -54,5 +54,13 @@ export class ApiService {
 
   runPredictions(): Observable<PredictionRunResult> {
     return this.http.post<PredictionRunResult>(`${BASE}/predictions/run`, {});
+  }
+
+  apiLogs(top = 100, errorsOnly = false): Observable<ApiLogEntry[]> {
+    return this.http.get<ApiLogEntry[]>(`${BASE}/logs`, { params: { top, errorsOnly } });
+  }
+
+  apiLogSummary(hours = 24): Observable<ApiLogSummary[]> {
+    return this.http.get<ApiLogSummary[]>(`${BASE}/logs/summary`, { params: { hours } });
   }
 }
