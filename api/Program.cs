@@ -105,10 +105,17 @@ if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger
     app.UseSwaggerUI();
 }
 
+// Production: ไฟล์หน้าเว็บ Angular อยู่ใน wwwroot (เว็บกับ API อยู่โดเมนเดียวกัน)
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.UseCors();                    // ก่อน Authentication: Preflight (OPTIONS) ไม่มี Token
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
 app.MapControllers();
+
+// เส้นทางของ Angular (เช่น /dashboard) ส่ง index.html — ยกเว้น /api ที่ไม่พบให้ตอบ 404 ตามปกติ
+app.MapFallbackToFile("{*path:regex(^(?!api/).*$)}", "index.html");
 
 app.Run();
