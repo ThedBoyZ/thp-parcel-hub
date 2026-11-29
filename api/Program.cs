@@ -24,6 +24,7 @@ builder.Services.AddSingleton<TokenService>();
 builder.Services.AddSingleton<IPasswordHasher<AppUser>, PasswordHasher<AppUser>>();
 
 builder.Services.AddApiRateLimits();
+builder.Services.AddApiLogging();
 
 // ---- CORS: อนุญาตเฉพาะ Origin ของหน้าเว็บที่กำหนดใน appsettings (Cors:Origins) ----
 var corsOrigins = builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? [];
@@ -92,6 +93,7 @@ builder.Services.AddSwaggerGen(c =>
 var app = builder.Build();
 
 // ---- Pipeline (Authentication ต้องมาก่อน Authorization) --------------------
+app.UseApiLogging();             // นอกสุด: เห็นรหัสตอบกลับสุดท้ายรวมถึง 500 / 429
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseHttpsRedirection();        // ก่อน Swagger เพื่อให้ทุกหน้าเด้งไป https
