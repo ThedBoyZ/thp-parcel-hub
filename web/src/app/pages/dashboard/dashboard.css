@@ -1,29 +1,26 @@
-.title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.lead { margin: 6px 0 0; }
 
-.filters { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
-.presets { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 8px; overflow: hidden; }
-.seg { font: inherit; font-size: 14px; padding: 8px 14px; border: 0; background: #fff; color: var(--navy); cursor: pointer; }
-.seg + .seg { border-left: 1px solid var(--border-strong); }
-.seg.active { background: var(--navy); color: #fff; }
-.range { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.range .input { padding: 7px 10px; }
+.filters { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; }
+.presets { display: flex; gap: 8px; flex-wrap: wrap; }
+.range { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+.range .input { padding: 6px 10px; font-size: 14px; }
 
-.content { display: grid; gap: 20px; transition: opacity .15s; }
+.content { display: grid; gap: 40px; transition: opacity .15s; }
 .content.dim { opacity: .5; }
 
-.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.kpi { display: flex; flex-direction: column; gap: 2px; border-top: 4px solid var(--red); }
-.kpi-label { font-size: 14px; color: var(--muted); }
-.kpi strong { font-size: 30px; font-weight: 700; color: var(--navy); line-height: 1.2; }
-.kpi-sub { font-size: 13px; color: var(--muted); }
+h2 { font-size: 18px; color: var(--navy); margin: 0 0 12px; }
+.small { font-size: 13px; }
 
-.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.chart-card h2, .bottom h2 { font-size: 18px; margin: 0; }
-.chart-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+/* ---- กราฟ: วางบนพื้นหน้า คั่นด้วยเส้นตั้งตรงกลาง ---- */
+.charts { display: grid; grid-template-columns: 1fr 1fr; padding-top: 32px; border-top: 1px solid var(--border); }
+.chart { margin: 0; min-width: 0; padding: 0 28px; }
+.chart:first-child { padding-left: 0; border-right: 1px solid var(--border); }
+.chart:last-child { padding-right: 0; }
+.chart-head { display: flex; justify-content: space-between; align-items: baseline; }
 .link-btn { font: inherit; font-size: 14px; background: none; border: 0; color: var(--link); cursor: pointer; padding: 0; text-decoration: underline; }
 
 .chart-wrap { position: relative; }
-.chart { width: 100%; height: auto; display: block; overflow: visible; }
+.chart-svg { width: 100%; height: auto; display: block; overflow: visible; }
 .grid { stroke: var(--border); stroke-width: 1; }
 .tick { font-size: 11px; fill: var(--muted); font-family: var(--font); }
 .bar { fill: var(--link); transition: fill .1s; }
@@ -35,28 +32,43 @@
 .end-label { font-size: 12px; font-weight: 600; fill: var(--text); font-family: var(--font); }
 
 .tooltip {
-  position: absolute; top: 0; transform: translateX(-50%); pointer-events: none;
-  background: #fff; border: 1px solid var(--border); box-shadow: var(--shadow); border-radius: 8px;
-  padding: 6px 10px; font-size: 13px; white-space: nowrap; display: flex; flex-direction: column; line-height: 1.4;
+  position: absolute; top: 0; transform: translateX(-50%); pointer-events: none; z-index: 2;
+  background: #fff; border: 1px solid var(--border); box-shadow: 0 4px 12px rgba(17, 26, 46, .12); border-radius: 6px;
+  padding: 6px 10px; font-size: 13px; white-space: nowrap; display: flex; flex-direction: column; line-height: 1.45;
 }
 .tooltip strong { font-size: 15px; }
 .tooltip span { color: var(--muted); }
 
-.bottom { display: grid; grid-template-columns: 1fr 1.4fr; gap: 20px; align-items: start; }
-.small { font-size: 13px; }
-.bottom .muted.small { margin: 2px 0 8px; }
+/* ---- แถบสถานะ + ตารางสาขา ---- */
+.bottom { display: grid; grid-template-columns: 1fr 1.6fr; gap: 48px; align-items: start; padding-top: 32px; border-top: 1px solid var(--border); }
+.hbars { list-style: none; margin: 0; padding: 0; }
+.hbars li { display: grid; grid-template-columns: 140px 1fr 70px; align-items: center; gap: 12px; font-size: 14px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.hbar-track { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.hbar { display: block; height: 100%; border-radius: 0 4px 4px 0; min-width: 2px; }
+.hbar.navy { background: var(--navy); }
+.hbar.good { background: #16A34A; }
+.hbar.bad { background: var(--red); }
+.hbar-value { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.meter-fill.late { background: var(--red); }
+.rate { font-variant-numeric: tabular-nums; min-width: 56px; }
+.foot { margin: 10px 0 0; }
 
-.hbars { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
-.hbars li { display: grid; grid-template-columns: 130px 1fr 64px; align-items: center; gap: 10px; font-size: 14px; }
-.hbar-track { height: 12px; }
-.hbar { display: block; height: 100%; background: var(--link); border-radius: 0 4px 4px 0; min-width: 2px; }
-.hbar-value { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
+/* ---- อนิเมชันตอนเปิดหน้า (ครั้งแรก) ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .bar { transform-box: fill-box; transform-origin: 50% 100%; animation: grow .7s cubic-bezier(.2, .8, .2, 1) both; }
+  .line { stroke-dasharray: 1; animation: draw 1.1s ease-out .15s both; }
+  .dot { animation: pop .35s ease-out both; }
+  .hbar, .meter-fill { transform-origin: 0 50%; animation: widen .8s cubic-bezier(.2, .8, .2, 1) both; }
+}
+@keyframes grow { from { transform: scaleY(0); } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes pop { from { opacity: 0; } }
+@keyframes widen { from { transform: scaleX(0); } }
 
 @media (max-width: 960px) {
-  .kpis { grid-template-columns: repeat(2, 1fr); }
-  .charts, .bottom { grid-template-columns: 1fr; }
+  .charts, .bottom { grid-template-columns: 1fr; gap: 32px; }
+  .chart, .chart:first-child { padding: 0; border-right: 0; }
 }
 @media (max-width: 480px) {
-  .kpis { grid-template-columns: 1fr; }
-  .hbars li { grid-template-columns: 100px 1fr 56px; }
+  .hbars li { grid-template-columns: 110px 1fr 60px; }
 }

@@ -1,0 +1,71 @@
+{
+  "modelVersion": "lr-2026-11-29",
+  "chosenModel": "Logistic Regression",
+  "trainRows": 79184,
+  "testRows": 19796,
+  "delayRate": 0.2389,
+  "decisionThreshold": 0.25,
+  "randomState": 42,
+  "models": {
+    "Logistic Regression": {
+      "accuracy": 0.6287,
+      "precision": 0.327,
+      "recall": 0.5237,
+      "f1": 0.4026,
+      "rocAuc": 0.6376,
+      "confusionMatrix": {
+        "tn": 9968,
+        "fp": 5098,
+        "fn": 2253,
+        "tp": 2477
+      }
+    },
+    "Random Forest": {
+      "accuracy": 0.5982,
+      "precision": 0.313,
+      "recall": 0.5706,
+      "f1": 0.4043,
+      "rocAuc": 0.6276,
+      "confusionMatrix": {
+        "tn": 9142,
+        "fp": 5924,
+        "fn": 2031,
+        "tp": 2699
+      }
+    }
+  },
+  "topWeights": [
+    {
+      "feature": "OriginBranchCode_BR015",
+      "weight": 0.62
+    },
+    {
+      "feature": "OriginBranchCode_BR016",
+      "weight": 0.606
+    },
+    {
+      "feature": "OriginBranchCode_BR001",
+      "weight": 0.5
+    },
+    {
+      "feature": "ServiceType_EMS",
+      "weight": -0.437
+    },
+    {
+      "feature": "OriginBranchCode_BR030",
+      "weight": 0.428
+    },
+    {
+      "feature": "ServiceType_INTL",
+      "weight": 0.317
+    },
+    {
+      "feature": "DistanceKm",
+      "weight": 0.31
+    },
+    {
+      "feature": "ServiceType_COURIER",
+      "weight": -0.261
+    }
+  ]
+}

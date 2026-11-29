@@ -69,3 +69,92 @@ export interface ProblemDetails {
   detail?: string;
   errors?: Record<string, string[]>;
 }
+
+export type RiskLevel = 'High' | 'Medium' | 'Low';
+
+export interface RiskFactor {
+  factor: string;
+  weight: number;
+}
+
+export interface ParcelPrediction {
+  trackingNo: string;
+  serviceType: string;
+  currentStatus: ParcelStatus;
+  distanceKm: number;
+  weightGram: number;
+  acceptedAt: string;
+  expectedDeliveryAt: string;
+  originBranch: string;
+  originProvince: string;
+  destProvince: string;
+  probability: number;
+  riskLevel: RiskLevel;
+  factors: RiskFactor[];
+}
+
+export interface PredictionSummary {
+  runId: number | null;
+  modelVersion: string | null;
+  predictedAt: string | null;
+  total: number;
+  high: number;
+  medium: number;
+  low: number;
+}
+
+export interface PredictionRunResult {
+  runId: number | null;
+  modelVersion: string | null;
+  total: number;
+  high: number;
+  medium: number;
+  low: number;
+}
+
+export interface ModelScores {
+  accuracy: number;
+  precision: number;
+  recall: number;
+  f1: number;
+  rocAuc: number;
+  confusionMatrix: { tn: number; fp: number; fn: number; tp: number };
+}
+
+export interface ModelMetrics {
+  modelVersion: string;
+  chosenModel: string;
+  trainRows: number;
+  testRows: number;
+  delayRate: number;
+  decisionThreshold: number;
+  randomState: number;
+  models: Record<string, ModelScores>;
+  topWeights: { feature: string; weight: number }[];
+}
+
+export interface ApiLogEntry {
+  id: string;
+  timestamp: string;
+  method: string;
+  path: string;
+  endpoint: string | null;
+  statusCode: number;
+  durationMs: number;
+  username: string | null;
+  role: Role | null;
+  clientIp: string | null;
+}
+
+export interface ApiLogSummary {
+  method: string;
+  endpoint: string;
+  requests: number;
+  errors: number;
+  avgMs: number;
+}
+
+export interface StatsOverview {
+  months: MonthlySummary[];
+  risk: PredictionSummary;
+}

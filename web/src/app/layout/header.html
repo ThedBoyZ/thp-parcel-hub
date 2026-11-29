@@ -1,7 +1,14 @@
 <div class="topbar">
   <div class="container topbar-inner">
-    <span>Internal Data Services</span>
-    <span class="status"><span class="dot" aria-hidden="true"></span>ระบบพร้อมใช้งาน</span>
+    <span>Internal Data Services · ส่วนบริหารการให้บริการด้านข้อมูล</span>
+    <span class="tools">
+      <span class="zoom" role="group" aria-label="ขนาดตัวอักษร">
+        <button type="button" (click)="zoom(-1)" aria-label="ลดขนาดตัวอักษร">A−</button>
+        <button type="button" (click)="zoom(1)" aria-label="เพิ่มขนาดตัวอักษร">A+</button>
+      </span>
+      <span class="sep" aria-hidden="true">|</span>
+      <span class="status"><span class="dot" aria-hidden="true"></span>ระบบพร้อมใช้งาน</span>
+    </span>
   </div>
 </div>
 
@@ -9,7 +16,7 @@
   <div class="container nav-inner">
     <a routerLink="/" class="brand" aria-label="หน้าแรก">
       <span class="logo" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round">
           <path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z" />
           <path d="M3.5 7 12 11.5 20.5 7M12 11.5v10" />
         </svg>
@@ -19,6 +26,22 @@
         <small>ระบบบริการข้อมูลพัสดุ · DEMO</small>
       </span>
     </a>
+
+    <nav class="tabs" aria-label="เมนูหลัก">
+      @for (tab of tabs; track tab.path) {
+        @if (visible(tab)) {
+          <a [routerLink]="tab.path" routerLinkActive="active"
+             [routerLinkActiveOptions]="{ exact: tab.path === '/' }" class="tab">
+            {{ tab.label }}
+            @if (locked(tab)) {
+              <svg class="lock" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-label="ต้องเข้าสู่ระบบ">
+                <rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" />
+              </svg>
+            }
+          </a>
+        }
+      }
+    </nav>
 
     <div class="account">
       @if (auth.user(); as user) {
@@ -32,18 +55,4 @@
       }
     </div>
   </div>
-
-  <nav class="container tabs" aria-label="เมนูหลัก">
-    @for (tab of tabs; track tab.path) {
-      <a [routerLink]="tab.path" routerLinkActive="active"
-         [routerLinkActiveOptions]="{ exact: tab.path === '/' }" class="tab">
-        {{ tab.label }}
-        @if (locked(tab)) {
-          <svg class="lock" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-label="ต้องเข้าสู่ระบบ">
-            <rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" />
-          </svg>
-        }
-      </a>
-    }
-  </nav>
 </header>

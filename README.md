@@ -35,7 +35,7 @@ flowchart LR
     U[ผู้ใช้ / Browser] --> W[Angular Web]
     W -->|REST + JWT| A[ASP.NET Core API บน IIS]
     A -->|Dapper / Stored Procedure| D[(SQL Server)]
-    A -.->|API log, เสริม| M[(MongoDB)]
+    A -.->|API log| M[(MongoDB)]
     P[Python predict.py] -->|อ่านพัสดุ / เขียนผลทำนาย| D
     A -->|POST /predictions/run| P
 ```
@@ -60,10 +60,10 @@ ER Diagram: [docs/er-diagram.md](docs/er-diagram.md)
 | ไทม์ไลน์สถานะพัสดุ (รับฝาก → คัดแยก → ขนส่ง → ถึงที่ทำการ → นำจ่าย) | ✅ |
 | Dashboard จำนวนพัสดุรายเดือนและอัตราส่งตรงเวลา + ส่งออก Excel (CSV) | ✅ |
 | อันดับสาขาที่ส่งล่าช้า | ✅ |
-| คาดการณ์ความเสี่ยงล่าช้า (Low / Medium / High) | ⬜ |
-| ปุ่ม "คำนวณความเสี่ยงใหม่" (สั่งรัน `predict.py`) | ⬜ |
+| คาดการณ์ความเสี่ยงล่าช้า (Low / Medium / High) พร้อมปัจจัยรายชิ้น | ✅ |
+| ปุ่ม "คำนวณความเสี่ยงใหม่" (สั่งรัน `predict.py`) | ✅ |
 | เอกสาร API ด้วย Swagger | ✅ |
-| บันทึก API log ลง MongoDB | ⬜ เสริม |
+| บันทึก API log ลง MongoDB (หน้า API Logs สำหรับผู้ดูแลระบบ) | ✅ |
 | Deploy บน IIS | ✅ |
 
 ---
@@ -72,10 +72,10 @@ ER Diagram: [docs/er-diagram.md](docs/er-diagram.md)
 
 | ส่วน | เทคโนโลยี |
 |---|---|
-| ฐานข้อมูล | SQL Server 2025, Stored Procedure, Index |
-| Back End | ASP.NET Core (.NET 10) Web API, Dapper, JWT, Swagger |
+| ฐานข้อมูล | SQL Server 2025 (Stored Procedure, Index) · MongoDB 8.0 (API log) |
+| Back End | ASP.NET Core (.NET 10) Web API, Dapper, JWT, Rate Limiting, Swagger |
 | Front End | Angular 21 |
-| Data Science | Python 3.12, pandas, scikit-learn, Faker |
+| Data Science | Python 3.12, pandas 3.1, scikit-learn 1.9, Faker |
 | Web Server | IIS |
 | เครื่องมือ | Visual Studio 2026 (API), VS Code (Angular, Python), SSMS |
 
@@ -100,12 +100,17 @@ ER Diagram: [docs/er-diagram.md](docs/er-diagram.md)
 
 ### โมเดลทำนายความเสี่ยงล่าช้า
 
-| โมเดล | Accuracy | Precision | Recall |
-|---|---|---|---|
-| Logistic Regression | [XX] | [XX] | [XX] |
-| Random Forest | [XX] | [XX] | [XX] |
+ชุดทดสอบ 19,796 ชิ้น (แบ่ง 80:20) · จุดตัด 0.25 · อัตราล่าช้าจริง 23.9%
 
-ปัจจัยที่ใช้: ระยะทาง, น้ำหนัก, ช่วงเวลารับฝาก, สาขาต้นทาง · `random_state = [XX]` (รันซ้ำได้ผลเดิม)
+| โมเดล | ROC AUC | Accuracy | Precision | Recall |
+|---|---|---|---|---|
+| **Logistic Regression** (ใช้งาน) | 0.638 | 0.629 | 0.327 | 0.524 |
+| Random Forest | 0.628 | 0.598 | 0.313 | 0.571 |
+
+ปัจจัยที่ใช้: ระยะทาง, น้ำหนักเกิน 5 กก., รับฝากหลัง 15:00, ช่วงพีค, ประเภทบริการ, สาขาต้นทาง · `random_state = 42` (รันซ้ำได้ผลเดิม)
+
+เลือก Logistic Regression เพราะผลใกล้เคียงแต่อธิบายได้ว่าแต่ละปัจจัยมีผลเท่าไร (แสดง "ปัจจัยที่ทำให้เสี่ยง" รายชิ้น) · สาขาที่โมเดลให้น้ำหนักสูงสุดตรงกับอันดับสาขาล่าช้าใน Dashboard
+ระดับความเสี่ยง: สูง ≥ 0.35 · ปานกลาง 0.25–0.35 · ต่ำ < 0.25
 รายละเอียด: [ml/train_model.ipynb](ml/train_model.ipynb)
 
 ---
@@ -123,6 +128,7 @@ ER Diagram: [docs/er-diagram.md](docs/er-diagram.md)
 | Node.js | 22 LTS | `node --version` |
 | Angular CLI | 21 | `ng version` |
 | Python | 3.12 | `python --version` |
+| MongoDB Community (ไม่บังคับ) | 8.0 | ไม่ติดตั้ง = ปิดการบันทึก API log อัตโนมัติ |
 
 ### 1. ฐานข้อมูล
 
@@ -132,6 +138,7 @@ ER Diagram: [docs/er-diagram.md](docs/er-diagram.md)
 database/01_schema.sql
 database/03_stored_procedures.sql
 database/04_users.sql
+database/05_predictions.sql
 ```
 
 ### 2. สร้างข้อมูลจำลอง
@@ -150,6 +157,14 @@ python generate_data.py
 ```
 
 จากนั้นรัน `database/02_indexes.sql`
+
+ฝึกโมเดลและคำนวณความเสี่ยงรอบแรก (ใช้ venv เดิม)
+
+```bash
+pip install -r ml/requirements.txt
+python ml/train.py
+python ml/predict.py
+```
 
 ### 3. API
 
@@ -175,20 +190,23 @@ npm start
 
 ### 5. Deploy (Demo บน IIS)
 
-Demo: **https://thp-parcelhub-demo.duckdns.org/swagger** (เปิดเฉพาะช่วงนำเสนอ)
+Demo: **https://thp-parcelhub-demo.duckdns.org** · Swagger: `/swagger` (เปิดเฉพาะช่วงนำเสนอ)
 
 | ส่วน | ที่ใช้ |
 |---|---|
 | Server | AWS EC2 · Windows Server 2025 |
 | Web server | IIS + ASP.NET Core Hosting Bundle (.NET 10) |
-| Database | SQL Server 2025 Express (restore จากไฟล์ `.bak`) |
+| Database | SQL Server 2025 Express (restore จากไฟล์ `.bak`) · MongoDB 8.0 (API log) |
+| ML | Python 3.12 venv ที่ `C:\ops\ml-venv` (API สั่งรัน `predict.py`) |
 | Domain / HTTPS | DuckDNS + Let's Encrypt (win-acme ต่ออายุอัตโนมัติ) |
 
-```bash
-dotnet publish api/ParcelHub.Api.csproj -c Release -o publish/api
+```powershell
+powershell -ExecutionPolicy Bypass -File deployuild-release.ps1
 ```
 
-1. Copy `publish/api` ไปไว้ที่ `C:\inetpub\parcelhub` บนเซิร์ฟเวอร์
+สคริปต์ build Angular แล้วใส่ไว้ใน `wwwroot` ของ API (เว็บกับ API โดเมนเดียวกัน ไม่ต้องตั้ง CORS) และรวม `ml/` กับสคริปต์ SQL เป็น `publish\parcelhub-release.zip`
+
+1. แตก zip บนเซิร์ฟเวอร์: `api` → `C:\inetpub\parcelhub` · `ml` → `C:\ops\ml`
 2. สร้าง `appsettings.Production.json` บนเซิร์ฟเวอร์จาก `appsettings.Production.Example.json` ด้วย JWT Key ชุดใหม่ (ไม่ขึ้น Git)
 3. IIS App Pool ตั้งเป็น **No Managed Code**
 4. สิทธิ์ฐานข้อมูลของ App Pool: `GRANT EXECUTE` อย่างเดียว เรียกได้แค่ Stored Procedure ไม่มีสิทธิ์อ่าน/เขียนตารางตรง
@@ -214,9 +232,13 @@ Base URL: `/api/v1`
 | GET | `/parcels?numbers=A,B` | ค้นหาครั้งละไม่เกิน 10 หมายเลข | ทุกคน |
 | GET | `/parcels/{no}` | ข้อมูลและสถานะพัสดุ (ไม่มีชื่อ/เบอร์โทร) | ทุกคน |
 | GET | `/parcels/{no}/events` | ไทม์ไลน์เหตุการณ์ | ทุกคน |
+| GET | `/stats/overview` | ภาพรวมหน้าแรก (ตัวเลขรวมรายเดือน + สัดส่วนความเสี่ยง ไม่มีข้อมูลรายชิ้น) | ทุกคน |
 | GET | `/stats/summary?from=&to=` | สถิติสรุปรายเดือน | ผู้ดูแลข้อมูล |
 | GET | `/stats/status?from=&to=` | จำนวนพัสดุตามสถานะ | ผู้ดูแลข้อมูล |
 | GET | `/branches/delays?from=&to=&top=` | อันดับสาขาที่ส่งล่าช้า | ผู้ดูแลข้อมูล |
+| GET | `/predictions?risk=&top=` | ผลทำนายรอบล่าสุด เรียงจากเสี่ยงมาก | เจ้าหน้าที่ |
+| GET | `/predictions/summary` | จำนวนแต่ละระดับความเสี่ยง | เจ้าหน้าที่ |
+| GET | `/predictions/model` | ผลวัดโมเดล (metrics.json) | เจ้าหน้าที่ |
 | GET | `/predictions/{no}` | ความเสี่ยงล่าช้าของพัสดุ | เจ้าหน้าที่ |
 | POST | `/predictions/run` | คำนวณความเสี่ยงใหม่ | ผู้ดูแลข้อมูล |
 | GET | `/logs` | บันทึกการเรียก API | ผู้ดูแลระบบ |

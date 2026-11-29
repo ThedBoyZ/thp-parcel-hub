@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.RateLimiting;
 using ParcelHub.Api.Auth;
 using ParcelHub.Api.Data;
+using ParcelHub.Api.Infrastructure;
 using ParcelHub.Api.Models;
 
 namespace ParcelHub.Api.Controllers;
@@ -14,8 +16,21 @@ namespace ParcelHub.Api.Controllers;
 [ProducesResponseType(StatusCodes.Status400BadRequest)]
 [ProducesResponseType(StatusCodes.Status401Unauthorized)]
 [ProducesResponseType(StatusCodes.Status403Forbidden)]
-public sealed class StatsController(StatsRepository stats) : ControllerBase
+public sealed class StatsController(StatsRepository stats, PredictionRepository predictions) : ControllerBase
 {
+    // GET /api/v1/stats/overview — ภาพรวมหน้าแรก (ไม่ต้องเข้าสู่ระบบ)
+    // ส่งเฉพาะตัวเลขรวมรายเดือนและสัดส่วนความเสี่ยง ไม่มีข้อมูลรายชิ้น
+    [HttpGet("stats/overview")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimits.Public)]
+    [ProducesResponseType<StatsOverview>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<StatsOverview>> GetOverview()
+    {
+        var months = await stats.GetMonthlySummaryAsync(new DateOnly(2026, 1, 1), new DateOnly(2026, 12, 31));
+        var risk = await predictions.GetSummaryAsync() ?? new PredictionSummary();
+        return Ok(new StatsOverview(months, risk));
+    }
+
     // GET /api/v1/stats/summary?from=2026-01-01&to=2026-11-30
     [HttpGet("stats/summary")]
     [ProducesResponseType<IReadOnlyList<MonthlySummary>>(StatusCodes.Status200OK)]

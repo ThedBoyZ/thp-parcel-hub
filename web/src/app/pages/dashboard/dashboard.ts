@@ -5,9 +5,7 @@ import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { BranchDelay, MonthlySummary, StatusCount } from '../../core/models';
-import { STATUS_STEPS, errorMessage, statusLabel } from '../../core/status';
-
-const THAI_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+import { STATUS_STEPS, errorMessage, statusLabel, thaiMonth } from '../../core/status';
 
 // ข้อมูลจำลองครอบคลุม 1 ม.ค. – 30 พ.ย. 2026
 const PRESETS = [
@@ -54,11 +52,19 @@ export class Dashboard {
     const delivered = rows.reduce((s, r) => s + r.deliveredParcels, 0);
     const delayed = rows.reduce((s, r) => s + r.delayedParcels, 0);
     const dayWeighted = rows.reduce((s, r) => s + (r.avgDeliveryDays ?? 0) * r.deliveredParcels, 0);
+    // เทียบเดือนล่าสุดกับเดือนก่อนหน้าในช่วงที่เลือก
+    const last = rows[rows.length - 1], prev = rows[rows.length - 2];
+    const pct = (a?: number | null, b?: number | null) => (a != null && b ? (100 * (a - b)) / b : null);
     return {
       total,
       delivered,
+      delayed,
       onTimeRate: delivered ? (100 * (delivered - delayed)) / delivered : null,
       avgDays: delivered ? dayWeighted / delivered : null,
+      compare: last && prev ? `${monthLabel(prev.month)} → ${monthLabel(last.month)}` : null,
+      totalDelta: pct(last?.totalParcels, prev?.totalParcels),
+      onTimeDelta: last?.onTimeRate != null && prev?.onTimeRate != null ? last.onTimeRate - prev.onTimeRate : null,
+      delayedDelta: pct(last?.delayedParcels, prev?.delayedParcels),
     };
   });
 
@@ -108,11 +114,13 @@ export class Dashboard {
   protected readonly statusBars = computed(() => {
     const rows = this.statuses();
     const max = Math.max(1, ...rows.map(r => r.parcels));
-    return STATUS_STEPS.map(s => {
+    const bars = STATUS_STEPS.map(s => {
       const row = rows.find(r => r.status === s.code);
       const parcels = row?.parcels ?? 0;
-      return { label: s.label, parcels, pct: (parcels / max) * 100 };
+      return { label: s.label, parcels, pct: (parcels / max) * 100, tone: s.code === 'DELIVERED' ? 'good' : 'navy' };
     });
+    const late = rows.reduce((sum, r) => sum + r.delayedParcels, 0);
+    return [...bars, { label: 'นำจ่ายล่าช้า', parcels: late, pct: (late / max) * 100, tone: 'bad' }];
   });
 
   constructor() {
@@ -158,6 +166,10 @@ export class Dashboard {
   }
 
   protected monthLabel = monthLabel;
+  protected readonly abs = Math.abs;
+
+  // ความยาวแถบอัตราล่าช้าในตาราง เทียบกับสาขาที่สูงสุด
+  protected readonly maxDelayRate = computed(() => Math.max(1, ...this.branches().map(b => b.delayRate)));
 
   // ส่งออกเป็น CSV (UTF-8 BOM) — เปิดใน Excel แล้วภาษาไทยไม่เพี้ยน
   protected exportCsv(): void {
@@ -185,8 +197,7 @@ export class Dashboard {
 }
 
 function monthLabel(month: string): string {
-  const [y, m] = month.split('-').map(Number);
-  return `${THAI_MONTHS[m - 1]} ${String(y + 543).slice(-2)}`;
+  return thaiMonth(month, true);
 }
 
 function csvCell(v: string | number): string {

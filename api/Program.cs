@@ -18,10 +18,13 @@ builder.Services.AddSingleton<SqlConnectionFactory>();
 builder.Services.AddScoped<UserRepository>();
 builder.Services.AddScoped<ParcelRepository>();
 builder.Services.AddScoped<StatsRepository>();
+builder.Services.AddScoped<PredictionRepository>();
+builder.Services.AddSingleton<PredictionRunner>();
 builder.Services.AddSingleton<TokenService>();
 builder.Services.AddSingleton<IPasswordHasher<AppUser>, PasswordHasher<AppUser>>();
 
 builder.Services.AddApiRateLimits();
+builder.Services.AddApiLogging();
 
 // ---- CORS: อนุญาตเฉพาะ Origin ของหน้าเว็บที่กำหนดใน appsettings (Cors:Origins) ----
 var corsOrigins = builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? [];
@@ -90,6 +93,7 @@ builder.Services.AddSwaggerGen(c =>
 var app = builder.Build();
 
 // ---- Pipeline (Authentication ต้องมาก่อน Authorization) --------------------
+app.UseApiLogging();             // นอกสุด: เห็นรหัสตอบกลับสุดท้ายรวมถึง 500 / 429
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseHttpsRedirection();        // ก่อน Swagger เพื่อให้ทุกหน้าเด้งไป https
@@ -101,10 +105,17 @@ if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger
     app.UseSwaggerUI();
 }
 
+// Production: ไฟล์หน้าเว็บ Angular อยู่ใน wwwroot (เว็บกับ API อยู่โดเมนเดียวกัน)
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.UseCors();                    // ก่อน Authentication: Preflight (OPTIONS) ไม่มี Token
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
 app.MapControllers();
+
+// เส้นทางของ Angular (เช่น /dashboard) ส่ง index.html — ยกเว้น /api ที่ไม่พบให้ตอบ 404 ตามปกติ
+app.MapFallbackToFile("{*path:regex(^(?!api/).*$)}", "index.html");
 
 app.Run();
