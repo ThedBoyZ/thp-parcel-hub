@@ -7,8 +7,10 @@
 .side button:hover { color: var(--red); border-left-color: var(--red); }
 .swagger { margin: 12px 0 0 14px; align-self: flex-start; }
 
-.content { display: grid; gap: 20px; min-width: 0; }
+.content { display: grid; gap: 28px; min-width: 0; }
 section { scroll-margin-top: 130px; }
+.block { padding-top: 24px; border-top: 1px solid var(--border); }
+.block:first-child { padding-top: 0; border-top: 0; }
 h2 { font-size: 20px; }
 h3 { font-size: 15px; color: var(--navy); margin: 16px 0 8px; }
 .small { font-size: 13px; }

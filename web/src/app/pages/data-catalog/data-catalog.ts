@@ -1,49 +1,72 @@
-import { Component } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+
+type Category = 'พัสดุ' | 'สถิติ' | 'โมเดล' | 'ระบบ';
+type Status = 'พร้อมใช้งาน' | 'ทดลอง' | 'ไม่เปิดเผย';
 
 interface Dataset {
   name: string;
+  category: Category;
   description: string;
-  rows: string;
-  owner: string;
-  classification: 'สาธารณะ' | 'ภายใน' | 'ข้อมูลส่วนบุคคล';
+  source: string;
+  endpoint: string;
   access: string;
-  refresh: string;
+  rows: string;
+  status: Status;
 }
 
-// รายการชุดข้อมูลและการกำกับดูแล (Data Governance) — เนื้อหาคงที่ ตรงกับ database/*.sql
+// รายการชุดข้อมูลและการกำกับดูแล (Data Governance) — ตรงกับ database/*.sql และ API จริง
 @Component({
   selector: 'app-data-catalog',
-  imports: [RouterLink],
+  imports: [FormsModule, RouterLink],
   templateUrl: './data-catalog.html',
   styleUrl: './data-catalog.css',
 })
 export class DataCatalog {
+  protected readonly categories: (Category | null)[] = [null, 'พัสดุ', 'สถิติ', 'โมเดล', 'ระบบ'];
+  protected readonly category = signal<Category | null>(null);
+  protected readonly query = signal('');
+
   protected readonly datasets: Dataset[] = [
-    { name: 'Parcel', description: 'พัสดุ 1 แถวต่อ 1 ชิ้น: บริการ น้ำหนัก ระยะทาง เวลารับฝาก/กำหนดถึง/นำจ่าย สถานะล่าสุด',
-      rows: '100,000', owner: 'ส่วนปฏิบัติการ', classification: 'ภายใน', access: 'GET /parcels/{no} (ไม่มีข้อมูลบุคคล)', refresh: 'ทันทีเมื่อสถานะเปลี่ยน' },
-    { name: 'TrackingEvent', description: 'เหตุการณ์ติดตามพัสดุ: สถานะ สาขา เวลา (3–5 แถวต่อชิ้น)',
-      rows: '497,314', owner: 'ส่วนปฏิบัติการ', classification: 'สาธารณะ', access: 'GET /parcels/{no}/events', refresh: 'ทันที' },
-    { name: 'Branch', description: 'ที่ทำการและศูนย์คัดแยก: รหัส ชื่อ จังหวัด ภาค พิกัด',
-      rows: '36', owner: 'ส่วนบริหารเครือข่าย', classification: 'สาธารณะ', access: 'ผ่าน endpoint อื่น', refresh: 'เมื่อมีการเปลี่ยนแปลง' },
-    { name: 'Customer', description: 'ผู้ส่ง/ผู้รับ: ชื่อ เบอร์โทร ที่อยู่ (จำลองด้วย Faker)',
-      rows: '20,000', owner: 'ส่วนลูกค้าสัมพันธ์', classification: 'ข้อมูลส่วนบุคคล', access: 'ไม่เปิดผ่าน API', refresh: '–' },
-    { name: 'MonthlySummary', description: 'สรุปรายเดือน: จำนวนพัสดุ นำจ่าย ล่าช้า อัตราตรงเวลา เวลานำส่งเฉลี่ย (คำนวณจาก Parcel)',
-      rows: 'ตามช่วงวันที่', owner: 'ส่วนบริหารการให้บริการด้านข้อมูล', classification: 'ภายใน', access: 'GET /stats/summary', refresh: 'คำนวณเมื่อเรียก' },
-    { name: 'DelayPrediction', description: 'ผลทำนายความเสี่ยงล่าช้า: ความน่าจะเป็น ระดับ ปัจจัยหลัก รุ่นโมเดล (เก็บทุกรอบ)',
-      rows: '~1,020 ต่อรอบ', owner: 'ส่วนบริหารการให้บริการด้านข้อมูล', classification: 'ภายใน', access: 'GET /predictions', refresh: 'เมื่อกดคำนวณใหม่' },
+    { name: 'Parcels', category: 'พัสดุ', description: 'ข้อมูลพัสดุและสถานะล่าสุด (ไม่มีชื่อ/เบอร์โทร)', source: 'ตาราง Parcel',
+      endpoint: 'GET /api/v1/parcels/{no}', access: 'ทุกคน', rows: '100,000', status: 'พร้อมใช้งาน' },
+    { name: 'ParcelEvents', category: 'พัสดุ', description: 'เหตุการณ์ติดตามรายพัสดุ 5 ขั้น', source: 'ตาราง TrackingEvent',
+      endpoint: 'GET /api/v1/parcels/{no}/events', access: 'ทุกคน', rows: '497,314', status: 'พร้อมใช้งาน' },
+    { name: 'MonthlySummary', category: 'สถิติ', description: 'สถิติสรุปรายเดือน: จำนวน นำจ่าย ล่าช้า อัตราตรงเวลา', source: 'sp_GetMonthlySummary',
+      endpoint: 'GET /api/v1/stats/summary', access: 'ผู้ดูแลข้อมูล', rows: 'ตามช่วงวันที่', status: 'พร้อมใช้งาน' },
+    { name: 'BranchDelays', category: 'สถิติ', description: 'อันดับสาขาต้นทางที่ส่งล่าช้า', source: 'sp_GetBranchDelays',
+      endpoint: 'GET /api/v1/branches/delays', access: 'ผู้ดูแลข้อมูล', rows: '≤ 20', status: 'พร้อมใช้งาน' },
+    { name: 'DelayRisk', category: 'โมเดล', description: 'ผลคาดการณ์ความเสี่ยงล่าช้า พร้อมปัจจัยรายชิ้น', source: 'Python model → DelayPrediction',
+      endpoint: 'GET /api/v1/predictions', access: 'เจ้าหน้าที่', rows: '~1,020 / รอบ', status: 'ทดลอง' },
+    { name: 'ApiLogs', category: 'ระบบ', description: 'บันทึกการเรียก API (IP ปิดส่วนท้าย, เก็บ 30 วัน)', source: 'MongoDB',
+      endpoint: 'GET /api/v1/logs', access: 'ผู้ดูแลระบบ', rows: 'ตามการใช้งาน', status: 'พร้อมใช้งาน' },
+    { name: 'Customer', category: 'พัสดุ', description: 'ผู้ส่ง/ผู้รับ: ชื่อ เบอร์โทร ที่อยู่ (ข้อมูลส่วนบุคคล)', source: 'ตาราง Customer',
+      endpoint: '— ไม่เปิดผ่าน API', access: 'ไม่มี', rows: '20,000', status: 'ไม่เปิดเผย' },
   ];
+
+  protected readonly visible = computed(() => {
+    const cat = this.category();
+    const q = this.query().trim().toLowerCase();
+    return this.datasets.filter(d =>
+      (!cat || d.category === cat) &&
+      (!q || [d.name, d.description, d.source, d.endpoint].some(v => v.toLowerCase().includes(q))));
+  });
+
+  protected count(cat: Category | null): number {
+    return cat ? this.datasets.filter(d => d.category === cat).length : this.datasets.length;
+  }
 
   protected readonly summarySchema = [
-    { column: 'month', type: 'string (yyyy-MM)', description: 'เดือนที่รับฝาก' },
-    { column: 'totalParcels', type: 'int', description: 'พัสดุที่รับฝากในเดือน' },
+    { column: 'month', type: 'string', description: 'เดือนที่รับฝาก (yyyy-MM)' },
+    { column: 'totalParcels', type: 'int', description: 'จำนวนพัสดุทั้งหมด' },
     { column: 'deliveredParcels', type: 'int', description: 'นำจ่ายแล้ว' },
-    { column: 'delayedParcels', type: 'int', description: 'นำจ่ายหลังกำหนด (IsDelayed = 1)' },
-    { column: 'onTimeRate', type: 'decimal(5,2) | null', description: '% ตรงเวลา จากพัสดุที่นำจ่ายแล้ว' },
-    { column: 'avgDeliveryDays', type: 'decimal(5,2) | null', description: 'วันเฉลี่ยจากรับฝากถึงนำจ่าย' },
+    { column: 'delayedParcels', type: 'int', description: 'นำจ่ายหลังกำหนด' },
+    { column: 'onTimeRate', type: 'decimal | null', description: 'อัตราส่งตรงเวลา (%)' },
+    { column: 'avgDeliveryDays', type: 'decimal | null', description: 'เวลานำส่งเฉลี่ย (วัน)' },
   ];
 
-  protected classCss(c: Dataset['classification']): string {
-    return c === 'ข้อมูลส่วนบุคคล' ? 'badge-high' : c === 'ภายใน' ? 'badge-med' : 'badge-low';
+  protected statusCss(s: Status): string {
+    return s === 'พร้อมใช้งาน' ? 'badge-low' : s === 'ทดลอง' ? 'badge-med' : 'badge-high';
   }
 }

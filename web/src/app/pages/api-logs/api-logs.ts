@@ -27,7 +27,7 @@ import { errorMessage } from '../../core/status';
 
       @if (error(); as message) { <p class="alert alert-error" role="alert">{{ message }}</p> }
 
-      <section class="card">
+      <section class="block">
         <h2>สรุป 24 ชั่วโมงล่าสุด แยกตาม Endpoint</h2>
         <div class="table-wrap">
           <table class="data">
@@ -49,7 +49,7 @@ import { errorMessage } from '../../core/status';
         </div>
       </section>
 
-      <section class="card">
+      <section class="block">
         <h2>คำขอล่าสุด {{ logs().length }} รายการ</h2>
         <div class="table-wrap">
           <table class="data">
@@ -78,7 +78,8 @@ import { errorMessage } from '../../core/status';
     .title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
     .actions { display: flex; align-items: center; gap: 12px; }
     .toggle { font-size: 14px; display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
-    section { margin-bottom: 20px; }
+    section { margin-bottom: 28px; }
+    .block { padding-top: 20px; border-top: 1px solid var(--border); }
     h2 { font-size: 18px; }
     .method { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--navy); }
     .small { font-size: 13px; }
