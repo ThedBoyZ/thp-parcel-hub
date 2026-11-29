@@ -18,6 +18,8 @@ builder.Services.AddSingleton<SqlConnectionFactory>();
 builder.Services.AddScoped<UserRepository>();
 builder.Services.AddScoped<ParcelRepository>();
 builder.Services.AddScoped<StatsRepository>();
+builder.Services.AddScoped<PredictionRepository>();
+builder.Services.AddSingleton<PredictionRunner>();
 builder.Services.AddSingleton<TokenService>();
 builder.Services.AddSingleton<IPasswordHasher<AppUser>, PasswordHasher<AppUser>>();
 
