@@ -1,0 +1,132 @@
+<div class="container page">
+  <div class="breadcrumb"><a routerLink="/">หน้าแรก</a> › คาดการณ์ล่าช้า</div>
+  <div class="title-row">
+    <div>
+      <h1>คาดการณ์ความเสี่ยงล่าช้า</h1>
+      <p class="lead">
+        พัสดุที่ยังไม่นำจ่าย {{ summary()?.total ?? 0 | number }} ชิ้น · โมเดล {{ summary()?.modelVersion ?? '–' }}
+        @if (summary()?.predictedAt) { · คำนวณเมื่อ {{ summary()!.predictedAt | date: 'd MMM y HH:mm' }} }
+      </p>
+    </div>
+    @if (auth.hasRole('DataSteward')) {
+      <button type="button" class="btn btn-primary" (click)="recalculate()" [disabled]="running()">
+        {{ running() ? 'กำลังคำนวณ…' : 'คำนวณความเสี่ยงใหม่' }}
+      </button>
+    }
+  </div>
+
+  @if (notice(); as message) { <p class="alert alert-info" role="status">{{ message }}</p> }
+  @if (error(); as message) { <p class="alert alert-error" role="alert">{{ message }}</p> }
+
+  <div class="toolbar">
+    <div class="chips" role="group" aria-label="กรองตามระดับความเสี่ยง">
+      @for (level of levels; track $index) {
+        <button type="button" class="chip" [class.active]="filter() === level" (click)="setFilter(level)">
+          @if (level) { <span class="badge" [class]="riskCss[level]">{{ riskLabel[level] }}</span> } @else { ทั้งหมด }
+          <span class="chip-count">{{ count(level) | number }}</span>
+        </button>
+      }
+    </div>
+    <form class="lookup" (ngSubmit)="findParcel()">
+      <label class="sr-only" for="lookup">ค้นหาเลขพัสดุ</label>
+      <input id="lookup" name="lookup" class="input mono" [(ngModel)]="lookup" placeholder="ค้นเลขพัสดุ เช่น EX123456789TH">
+      <button type="submit" class="btn btn-outline">ดูผล</button>
+    </form>
+  </div>
+
+  <div class="layout">
+    <div class="card list" [class.dim]="loading()">
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr><th>เลขพัสดุ</th><th>เส้นทาง</th><th class="num">ระยะทาง</th><th>โอกาสล่าช้า</th><th>ระดับ</th></tr>
+          </thead>
+          <tbody>
+            @for (p of rows(); track p.trackingNo) {
+              <tr (click)="select(p)" [class.selected]="selected()?.trackingNo === p.trackingNo"
+                  tabindex="0" (keydown.enter)="select(p)">
+                <td><span class="mono">{{ p.trackingNo }}</span><br><span class="muted small">{{ p.serviceType }} · {{ statusLabel(p.currentStatus) }}</span></td>
+                <td>{{ p.originProvince }} → {{ p.destProvince }}</td>
+                <td class="num">{{ p.distanceKm | number: '1.0-0' }} กม.</td>
+                <td>
+                  <span class="prob">
+                    <span class="prob-track"><span class="prob-bar" [class]="'prob-bar ' + p.riskLevel" [style.width.%]="p.probability * 100"></span></span>
+                    <span class="prob-value">{{ p.probability | percent: '1.0-0' }}</span>
+                  </span>
+                </td>
+                <td><span class="badge" [class]="riskCss[p.riskLevel]">{{ riskLabel[p.riskLevel] }}</span></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="muted">ไม่มีข้อมูล</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="muted small foot">แสดงสูงสุด 300 รายการ เรียงจากโอกาสล่าช้ามากไปน้อย</p>
+    </div>
+
+    <aside class="side">
+      @if (selected(); as p) {
+        <div class="card detail">
+          <div class="detail-head">
+            <span class="mono tracking">{{ p.trackingNo }}</span>
+            <span class="badge" [class]="riskCss[p.riskLevel]">เสี่ยง{{ riskLabel[p.riskLevel] }}</span>
+          </div>
+          <p class="big">{{ p.probability | percent: '1.0-0' }} <span class="muted">โอกาสล่าช้า</span></p>
+          <dl class="facts">
+            <div><dt>ต้นทาง</dt><dd>{{ p.originBranch }}</dd></div>
+            <div><dt>ปลายทาง</dt><dd>{{ p.destProvince }}</dd></div>
+            <div><dt>บริการ / น้ำหนัก</dt><dd>{{ p.serviceType }} · {{ p.weightGram | number }} ก.</dd></div>
+            <div><dt>กำหนดถึง</dt><dd>{{ p.expectedDeliveryAt | date: 'd MMM y HH:mm' }}</dd></div>
+          </dl>
+          <h3>ปัจจัยที่ทำให้เสี่ยง</h3>
+          @if (p.factors.length) {
+            <ul class="factors">
+              @for (f of p.factors; track f.factor) {
+                <li>
+                  <span>{{ factorLabel(f.factor) }}</span>
+                  <span class="f-track"><span class="f-bar" [style.width.%]="factorWidth(p, f.weight)"></span></span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="muted small">ไม่มีปัจจัยที่เพิ่มความเสี่ยงเด่นชัด</p>
+          }
+          <p class="muted small">น้ำหนักจาก Logistic Regression (ค่ายิ่งมาก ยิ่งดันความเสี่ยงขึ้น)</p>
+        </div>
+      }
+
+      @if (metrics(); as m) {
+        <div class="card model">
+          <h3>ข้อมูลโมเดล</h3>
+          <p class="muted small">
+            {{ m.chosenModel }} · ฝึก {{ m.trainRows | number }} / ทดสอบ {{ m.testRows | number }} ชิ้น ·
+            อัตราล่าช้าจริง {{ m.delayRate | percent: '1.0-1' }} · จุดตัด {{ m.decisionThreshold }}
+          </p>
+          <table class="data compact">
+            <thead><tr><th>โมเดล</th><th class="num">AUC</th><th class="num">Precision</th><th class="num">Recall</th></tr></thead>
+            <tbody>
+              @for (name of modelNames(); track name) {
+                <tr [class.chosen]="name === m.chosenModel">
+                  <td>{{ name }}</td>
+                  <td class="num">{{ m.models[name].rocAuc | number: '1.3-3' }}</td>
+                  <td class="num">{{ m.models[name].precision | number: '1.3-3' }}</td>
+                  <td class="num">{{ m.models[name].recall | number: '1.3-3' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+
+          @if (chosenScores(); as s) {
+            <h4>Confusion matrix (ชุดทดสอบ)</h4>
+            <div class="cm">
+              <span></span><span class="cm-h">ทาย: ตรงเวลา</span><span class="cm-h">ทาย: ล่าช้า</span>
+              <span class="cm-h">จริง: ตรงเวลา</span><span class="cm-cell ok">{{ s.confusionMatrix.tn | number }}</span><span class="cm-cell">{{ s.confusionMatrix.fp | number }}</span>
+              <span class="cm-h">จริง: ล่าช้า</span><span class="cm-cell">{{ s.confusionMatrix.fn | number }}</span><span class="cm-cell ok">{{ s.confusionMatrix.tp | number }}</span>
+            </div>
+          }
+        </div>
+      }
+    </aside>
+  </div>
+</div>
