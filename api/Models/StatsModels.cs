@@ -29,3 +29,6 @@ public sealed class BranchDelay
     public int DelayedParcels { get; init; }
     public decimal DelayRate { get; init; }         // %
 }
+
+// ภาพรวมสาธารณะของหน้าแรก
+public sealed record StatsOverview(IReadOnlyList<MonthlySummary> Months, PredictionSummary Risk);
