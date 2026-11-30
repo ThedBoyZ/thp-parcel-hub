@@ -1,4 +1,3 @@
-.wide { max-width: 1320px; }
 .topbar { background: var(--navy-dark); color: #CBD5E1; font-size: 13px; }
 .topbar-inner { display: flex; justify-content: space-between; align-items: center; gap: 12px; height: 32px; }
 .topbar-inner > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
