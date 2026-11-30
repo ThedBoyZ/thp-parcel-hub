@@ -1,3 +1,4 @@
+.wide { max-width: 1320px; }
 .topbar { background: var(--navy-dark); color: #CBD5E1; font-size: 13px; }
 .topbar-inner { display: flex; justify-content: space-between; align-items: center; gap: 12px; height: 32px; }
 .topbar-inner > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -29,12 +30,10 @@
 .lock { color: var(--muted); }
 
 .account { display: flex; align-items: center; gap: 12px; flex: none; }
-.user { display: flex; flex-direction: column; text-align: right; line-height: 1.25; }
-.user strong { font-size: 14px; font-weight: 500; }
-.user small { font-size: 12px; color: var(--muted); }
+.user { font-size: 14px; color: var(--muted); white-space: nowrap; }
 
-@media (max-width: 1400px) {
-  .user strong { display: none; }
+@media (max-width: 1240px) {
+  .user { display: none; }
 }
 @media (max-width: 1100px) {
   .nav-inner { flex-wrap: wrap; row-gap: 0; padding-top: 12px; }

@@ -1,5 +1,5 @@
 <div class="topbar">
-  <div class="container topbar-inner">
+  <div class="container wide topbar-inner">
     <span>Internal Data Services · ส่วนบริหารการให้บริการด้านข้อมูล</span>
     <span class="tools">
       <span class="zoom" role="group" aria-label="ขนาดตัวอักษร">
@@ -13,7 +13,7 @@
 </div>
 
 <header class="nav">
-  <div class="container nav-inner">
+  <div class="container wide nav-inner">
     <a routerLink="/" class="brand" aria-label="หน้าแรก">
       <span class="logo" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round">
@@ -45,10 +45,7 @@
 
     <div class="account">
       @if (auth.user(); as user) {
-        <span class="user">
-          <strong>{{ user.displayName }}</strong>
-          <small>{{ roleLabel[user.role] }}</small>
-        </span>
+        <span class="user" [title]="roleLabel[user.role]">{{ user.displayName }}</span>
         <button type="button" class="btn btn-outline btn-sm" (click)="logout()">ออกจากระบบ</button>
       } @else {
         <a routerLink="/login" class="btn btn-primary btn-sm">เข้าสู่ระบบ</a>
