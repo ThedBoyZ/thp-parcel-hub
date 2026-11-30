@@ -108,6 +108,7 @@ if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger
 // Production: ไฟล์หน้าเว็บ Angular อยู่ใน wwwroot (เว็บกับ API อยู่โดเมนเดียวกัน)
 app.UseDefaultFiles();
 app.UseStaticFiles();
+app.UseRouting();                 // หลัง StaticFiles: ไฟล์ .js/.css ต้องถูกส่งก่อนเลือก endpoint (ไม่งั้น fallback จะส่ง index.html แทน)
 
 app.UseCors();                    // ก่อน Authentication: Preflight (OPTIONS) ไม่มี Token
 app.UseAuthentication();
