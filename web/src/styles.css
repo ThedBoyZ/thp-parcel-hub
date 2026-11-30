@@ -131,3 +131,9 @@ table.data .num { text-align: right; font-variant-numeric: tabular-nums; white-s
 
 .muted { color: var(--muted); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ---- Keyframes ที่ใช้ร่วมกัน (ประกาศส่วนกลาง: Angular ไม่เปลี่ยนชื่อ) ---- */
+@keyframes ph-pulse { 0% { transform: scale(.8); opacity: .45; } 100% { transform: scale(1.4); opacity: 0; } }
+@keyframes ph-flow { to { stroke-dashoffset: -24; } }
+@keyframes ph-fade { from { opacity: 0; } }
+@keyframes ph-pop { from { opacity: 0; } }
